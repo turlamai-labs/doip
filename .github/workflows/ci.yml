@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Preserve required evidence for each main commit, including queued jobs.
+# Cancel only superseded checks on the same PR; never a main push run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Racket
+        uses: Bogdanp/setup-racket@v1.12
+        with:
+          version: 'stable'
+      - name: Install family deps
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai/diag.git#83331460b075835c6894fd0b52a6372bea561dac
+      - name: Install package
+        run: raco pkg install --auto --link "$(pwd)"
+      - name: Run tests
+        run: raco test -p doip
+      - name: Check package dependencies
+        run: raco setup --check-pkg-deps -l doip
