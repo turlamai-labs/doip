@@ -33,10 +33,10 @@
 ## 安装
 
 ```sh
-raco pkg install git+https://github.com/turlamai/doip.git
+raco pkg install git+https://github.com/turlamai-labs/doip.git
 ```
 
-依赖家族 [`diag`](https://github.com/turlamai/diag) 包（UDS 客户端
+依赖家族 [`diag`](https://github.com/turlamai-labs/diag) 包（UDS 客户端
 对）。
 
 ## 许可

@@ -45,10 +45,10 @@ Neutral surface rules (the family discipline):
 ## Install
 
 ```sh
-raco pkg install git+https://github.com/turlamai/doip.git
+raco pkg install git+https://github.com/turlamai-labs/doip.git
 ```
 
-Depends on the family [`diag`](https://github.com/turlamai/diag)
+Depends on the family [`diag`](https://github.com/turlamai-labs/diag)
 package (the UDS client pair).
 
 ## License
