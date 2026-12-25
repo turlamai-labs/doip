@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +27,35 @@ jobs:
         uses: Bogdanp/setup-racket@v1.12
         with:
           version: 'stable'
+      - name: Install family deps
+        run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/diag.git#83331460b075835c6894fd0b52a6372bea561dac
+      - name: Install package
+        run: raco pkg install --auto --link "$(pwd)"
+      - name: Run tests
+        run: raco test -p doip
+      - name: Check package dependencies
+        run: raco setup --check-pkg-deps -l doip
+
+  # Hosted macOS minutes are exhausted on the free plan. The macOS leg runs on
+  # the organization's Apple-silicon self-hosted runner, never for fork pull requests.
+  test-macos:
+    timeout-minutes: 20
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: [self-hosted, macos-vmpal]
+    steps:
+      # The runner reaches mirror.racket-lang.org but not download.racket-lang.org, and
+      # setup-racket needs passwordless sudo on macOS, so Racket is preinstalled on it.
+      - name: Select Racket 9.3
+        shell: bash
+        run: echo "$HOME/tools/racket-9.3/bin" >> "$GITHUB_PATH"
+      # The runner's Racket installation persists between jobs; drop the package
+      # of an earlier run so the current sources are installed fresh.
+      - name: Remove package left by an earlier run
+        shell: bash
+        run: |
+          for scope in installation user; do
+            raco pkg uninstall --force --batch --no-setup --scope "$scope" doip 2>/dev/null || true
+          done
       - name: Install family deps
         run: raco pkg install --auto --no-docs --skip-installed git+https://github.com/turlamai-labs/diag.git#83331460b075835c6894fd0b52a6372bea561dac
       - name: Install package
