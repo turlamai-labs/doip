@@ -43,6 +43,7 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, macos-vmpal]
     steps:
+      - uses: actions/checkout@v4
       # The runner reaches mirror.racket-lang.org but not download.racket-lang.org, and
       # setup-racket needs passwordless sudo on macOS, so Racket is preinstalled on it.
       - name: Select Racket 9.3
