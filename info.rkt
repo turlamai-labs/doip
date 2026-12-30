@@ -1,5 +1,7 @@
 #lang info
 
+(define name "doip")
+
 ;; Family DoIP package: the ISO 13400-2 transport layers (frames, the
 ;; TCP diagnostic client, UDP vehicle discovery, the simulated entity)
 ;; shared by the family's ECU tools. Extracted from FlashPilot's proven
